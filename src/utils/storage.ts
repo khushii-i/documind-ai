@@ -84,6 +84,16 @@ export function clearSummaryHistory(): HistoryEntry[] {
   return [];
 }
 
+export function replaceSummaryHistory(items: HistoryEntry[]): HistoryEntry[] {
+  const next = items.slice(0, MAX_HISTORY_ITEMS);
+  try {
+    window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage write error
+  }
+  return next;
+}
+
 export function loadAppSettings(): AppSettings {
   try {
     const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);

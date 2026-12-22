@@ -116,7 +116,7 @@ export function Dashboard() {
               Recent Summaries
             </h2>
             <p className="text-xs text-slate-500">
-              Reopen past summaries stored locally in your browser.
+              Reopen past summaries saved via the backend history API.
             </p>
           </div>
 

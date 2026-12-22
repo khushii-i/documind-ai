@@ -50,3 +50,20 @@ export interface SummaryResult {
   analytics: DocumentAnalytics;
   generatedAt: string;
 }
+
+export interface HistoryEntry {
+  id: string;
+  documentTitle: string;
+  sourceType: 'pdf' | 'docx' | 'txt' | 'text';
+  fileName?: string;
+  options: SummarizeOptions;
+  mode: SummarizationMode;
+  modeLabel: string;
+  modelUsed: string;
+  centralTheme: string;
+  summaryText: string;
+  bulletPoints: string[];
+  keyTakeaways: string[];
+  analytics: DocumentAnalytics;
+  generatedAt: string;
+}

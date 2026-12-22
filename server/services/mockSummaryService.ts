@@ -92,9 +92,10 @@ export function generateMockSummary(
     detailed: 0.60,
   };
 
-  const targetWords = Math.max(25, Math.round(originalWordCount * ratioMap[options.length]));
+  const minSentences = sentences.length >= 5 ? 2 : 1;
+  const targetWords = Math.max(12, Math.round(originalWordCount * ratioMap[options.length]));
 
-  if (sentences.length <= 2) {
+  if (sentences.length <= 1) {
     const fallbackText = text.trim();
     const bullets = sentences.length > 0 ? sentences : [fallbackText];
     return {
@@ -116,7 +117,7 @@ export function generateMockSummary(
   let accumulatedWords = 0;
 
   for (const candidate of ranked) {
-    if (accumulatedWords >= targetWords && selected.length >= 2) break;
+    if (accumulatedWords >= targetWords && selected.length >= minSentences) break;
     selected.push(candidate);
     accumulatedWords += candidate.wordCount;
   }
@@ -130,7 +131,7 @@ export function generateMockSummary(
 
   const hindiNoticePrefix =
     options.language === 'Hindi'
-      ? 'डेमो मोड नोट: लाइव हिंदी अनुवाद के लिए Gemini API कुंजी आवश्यक है; नीचे दस्तावेज़ के मुख्य निष्कर्ष प्रस्तुत हैं।\n\n'
+      ? 'स्थानीय NLP नोट: हिंदी अनुवाद के लिए .env में GEMINI_API_KEY जोड़ें; नीचे मूल दस्तावेज़ के मुख्य बिंदु हैं।\n\n'
       : '';
 
   const bulletPoints =

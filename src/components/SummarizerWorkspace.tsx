@@ -78,6 +78,7 @@ export function SummarizerWorkspace() {
           : activeTab === 'paste'
             ? pastedText
             : undefined,
+        saveHistory: settings.autoSaveHistory,
         options: {
           ...options,
           title: usingOverride
@@ -92,7 +93,7 @@ export function SummarizerWorkspace() {
       addHistoryItem(result);
 
       if (result.fallbackNotice) {
-        showToast('Demo Mode Fallback Active', 'info', result.fallbackNotice);
+        showToast('Local NLP Fallback Active', 'info', result.fallbackNotice);
       } else {
         showToast(
           'Summary generated',

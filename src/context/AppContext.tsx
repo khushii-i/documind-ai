@@ -1,5 +1,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { fetchBackendConfig } from '../services/api';
+import {
+  clearRemoteHistory,
+  deleteRemoteHistoryItem,
+  fetchBackendConfig,
+  fetchSummaryHistory,
+} from '../services/api';
 import type {
   AppSettings,
   BackendConfig,
@@ -13,6 +18,7 @@ import {
   historyEntryToSummaryResult,
   loadAppSettings,
   loadSummaryHistory,
+  replaceSummaryHistory,
   saveAppSettings,
   saveSummaryToHistory,
 } from '../utils/storage';
@@ -83,6 +89,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     void refreshBackendConfig();
+    fetchSummaryHistory()
+      .then((remoteItems) => {
+        setHistory(replaceSummaryHistory(remoteItems));
+      })
+      .catch(() => {
+        // Keep cached localStorage history if backend is temporarily unreachable
+      });
   }, [refreshBackendConfig]);
 
   const addHistoryItem = useCallback(
@@ -98,6 +111,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (id: string) => {
       const updated = deleteHistoryEntry(id);
       setHistory(updated);
+      void deleteRemoteHistoryItem(id)
+        .then((remoteItems) => {
+          setHistory(replaceSummaryHistory(remoteItems));
+        })
+        .catch(() => {
+          // Local cache already updated
+        });
       showToast('Summary removed from history', 'info');
     },
     [showToast]
@@ -106,6 +126,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const clearAllHistory = useCallback(() => {
     const updated = clearSummaryHistory();
     setHistory(updated);
+    void clearRemoteHistory()
+      .then((remoteItems) => {
+        setHistory(replaceSummaryHistory(remoteItems));
+      })
+      .catch(() => {
+        // Local cache already cleared
+      });
     showToast('Summary history cleared', 'info');
   }, [showToast]);
 

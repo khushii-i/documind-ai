@@ -134,7 +134,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
             {backendConfig
               ? backendConfig.aiAvailable
                 ? 'Gemini AI Connected'
-                : 'Demo Mode · Extractive NLP'
+                : 'Local NLP Engine'
               : 'Connecting…'}
           </p>
         </div>

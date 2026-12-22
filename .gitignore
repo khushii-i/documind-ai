@@ -8,3 +8,6 @@ coverage/
 !.env.example
 server/uploads/*
 !server/uploads/.gitkeep
+server/data/*.json
+server/data/*.tmp
+!server/data/.gitkeep

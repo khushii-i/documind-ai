@@ -89,7 +89,7 @@ export function OutputViewer({
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
             <span
               className={`font-semibold ${
-                result.mode === 'ai' ? 'text-indigo-700' : 'text-amber-700'
+                result.mode === 'ai' ? 'text-indigo-700' : 'text-slate-700'
               }`}
             >
               {result.modeLabel}
@@ -167,23 +167,26 @@ export function OutputViewer({
         </div>
       </div>
 
-      {result.mode === 'demo' && (
+      {result.mode === 'demo' && result.fallbackNotice && (
         <div className="border-b border-amber-200 bg-amber-50/75 px-6 py-3 text-xs text-amber-900">
           <div className="flex items-start gap-2.5">
-            {result.fallbackNotice ? (
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-            ) : (
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-            )}
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
             <div>
-              <span className="font-semibold">
-                Demo Mode – AI API Not Connected:
-              </span>{' '}
-              <span>
-                {result.fallbackNotice ||
-                  'Generated locally using DocuMind extractive NLP sentence-ranking because no Gemini API key is active in the server environment.'}
-              </span>
+              <span className="font-semibold">Local NLP Fallback:</span>{' '}
+              <span>{result.fallbackNotice}</span>
             </div>
+          </div>
+        </div>
+      )}
+
+      {result.mode === 'demo' && !result.fallbackNotice && (
+        <div className="border-b border-slate-200 bg-slate-50/80 px-6 py-2.5 text-xs text-slate-600">
+          <div className="flex items-center gap-2">
+            <Info className="h-3.5 w-3.5 shrink-0 text-indigo-600" />
+            <span>
+              <span className="font-medium text-slate-800">Local NLP Engine:</span>{' '}
+              Summarized on the backend using extractive TF-weighted sentence ranking.
+            </span>
           </div>
         </div>
       )}

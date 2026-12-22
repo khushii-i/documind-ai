@@ -15,8 +15,16 @@ import {
   summarizeWithGemini,
 } from '../services/geminiService.ts';
 import { generateMockSummary } from '../services/mockSummaryService.ts';
+import {
+  clearAllHistoryEntries,
+  deleteHistoryById,
+  listHistory,
+  resultToHistoryEntry,
+  saveHistoryEntry,
+} from '../services/historyStore.ts';
 import { ALLOWED_EXTENSIONS, MAX_FILE_SIZE_BYTES } from '../middleware/upload.ts';
 import type {
+  HistoryEntry,
   SummarizeOptions,
   SummaryFormat,
   SummaryLanguage,
@@ -53,13 +61,15 @@ function parseOptions(body: Record<string, unknown>): SummarizeOptions {
   };
 }
 
-export function handleHealth(_req: Request, res: Response): void {
+export async function handleHealth(_req: Request, res: Response): Promise<void> {
   const aiAvailable = isGeminiConfigured();
+  const history = await listHistory().catch(() => []);
   res.json({
     status: 'ok',
     service: 'DocuMind AI Backend',
     mode: aiAvailable ? 'ai' : 'demo',
-    model: aiAvailable ? GEMINI_MODEL : 'extractive-fallback',
+    model: aiAvailable ? GEMINI_MODEL : 'Extractive NLP Engine',
+    historyCount: history.length,
     timestamp: new Date().toISOString(),
   });
 }
@@ -69,16 +79,93 @@ export function handleConfig(_req: Request, res: Response): void {
   res.json({
     aiAvailable,
     mode: aiAvailable ? 'ai' : 'demo',
-    modeLabel: aiAvailable
-      ? 'Gemini AI Connected'
-      : 'Demo Mode – AI API Not Connected',
-    model: aiAvailable ? GEMINI_MODEL : 'Extractive NLP Fallback',
+    modeLabel: aiAvailable ? 'Gemini AI Connected' : 'Local NLP Engine',
+    model: aiAvailable ? GEMINI_MODEL : 'Extractive NLP Engine',
     maxFileSizeBytes: MAX_FILE_SIZE_BYTES,
     supportedFormats: Array.from(ALLOWED_EXTENSIONS),
     supportedLanguages: ['English', 'Hindi'],
     summaryLengths: ['short', 'medium', 'detailed'],
     summaryFormats: ['bullets', 'paragraph'],
   });
+}
+
+export async function handleListHistory(
+  _req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const items = await listHistory();
+    res.json({
+      success: true,
+      data: items,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function handleSaveHistory(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const body = (req.body ?? {}) as Partial<HistoryEntry>;
+    if (!body.id || !body.documentTitle || !body.summaryText || !body.analytics) {
+      throw new DocumentValidationError('Invalid history entry payload.');
+    }
+    const items = await saveHistoryEntry(body as HistoryEntry);
+    res.status(201).json({
+      success: true,
+      data: items,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function handleDeleteHistoryItem(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const id = String(req.params.id ?? '').trim();
+    if (!id) {
+      throw new DocumentValidationError('History item ID is required.');
+    }
+    const { deleted, items } = await deleteHistoryById(id);
+    if (!deleted) {
+      res.status(404).json({
+        success: false,
+        error: 'Summary history entry not found.',
+      });
+      return;
+    }
+    res.json({
+      success: true,
+      data: items,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function handleClearHistory(
+  _req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const items = await clearAllHistoryEntries();
+    res.json({
+      success: true,
+      data: items,
+    });
+  } catch (error) {
+    next(error);
+  }
 }
 
 export async function handleSummarize(
@@ -133,9 +220,7 @@ export async function handleSummarize(
 
     const aiConfigured = isGeminiConfigured();
     let mode: SummaryResult['mode'] = aiConfigured ? 'ai' : 'demo';
-    let modeLabel = aiConfigured
-      ? 'Gemini AI Connected'
-      : 'Demo Mode – AI API Not Connected';
+    let modeLabel = aiConfigured ? 'Gemini AI Connected' : 'Local NLP Engine';
     let modelUsed = aiConfigured ? GEMINI_MODEL : 'Extractive NLP Engine';
     let fallbackNotice: string | undefined;
     let payload;
@@ -154,9 +239,9 @@ export async function handleSummarize(
 
         // Controlled fallback with transparent user notification
         mode = 'demo';
-        modeLabel = 'Demo Mode – AI API Not Connected';
+        modeLabel = 'Local NLP Engine';
         modelUsed = 'Extractive NLP Fallback';
-        fallbackNotice = `${geminiErr.message} Displaying an extractive Demo Mode summary as a controlled fallback.`;
+        fallbackNotice = `${geminiErr.message} Displaying an extractive Local NLP summary as a controlled fallback.`;
         payload = generateMockSummary(extractedText, options);
       }
     } else {
@@ -188,6 +273,16 @@ export async function handleSummarize(
       analytics,
       generatedAt: new Date().toISOString(),
     };
+
+    const rawSaveHistory = req.body?.saveHistory;
+    const shouldSaveHistory =
+      rawSaveHistory !== false &&
+      rawSaveHistory !== 'false' &&
+      rawSaveHistory !== '0';
+
+    if (shouldSaveHistory) {
+      await saveHistoryEntry(resultToHistoryEntry(result));
+    }
 
     res.json({
       success: true,

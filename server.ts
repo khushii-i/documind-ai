@@ -7,18 +7,21 @@ import { createServer as createViteServer } from 'vite';
 import { errorHandler } from './server/middleware/errorHandler.ts';
 import { ensureUploadsDir } from './server/middleware/upload.ts';
 import summaryRoutes from './server/routes/summaryRoutes.ts';
+import { ensureHistoryStore } from './server/services/historyStore.ts';
 
 async function startServer(): Promise<void> {
   const app = express();
   const port = Number(process.env.PORT) || 3000;
-  const isProd = process.env.NODE_ENV === 'production';
+  const isProd =
+    process.env.NODE_ENV === 'production' || process.argv.includes('--prod');
 
   ensureUploadsDir();
+  await ensureHistoryStore();
 
   app.use(
     cors({
       origin: process.env.CORS_ORIGIN || '*',
-      methods: ['GET', 'POST', 'OPTIONS'],
+      methods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization'],
     })
   );

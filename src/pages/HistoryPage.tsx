@@ -14,7 +14,7 @@ export function HistoryPage() {
           Summary History
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Review, search, reopen, or delete previously generated document summaries persisted in local storage.
+          Review, search, reopen, or delete previously generated document summaries saved via the backend history API.
         </p>
       </div>
 

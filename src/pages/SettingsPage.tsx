@@ -46,7 +46,7 @@ export function SettingsPage() {
           Settings
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Configure default summarization preferences, inspect backend engine status, and manage browser storage.
+          Configure default summarization preferences, inspect backend engine status, and manage saved history storage.
         </p>
       </div>
 
@@ -101,7 +101,11 @@ export function SettingsPage() {
           <div className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs text-emerald-800">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
             <span>
-              Health check passed ({health.status}) · Mode: {health.mode}
+              Health check passed ({health.status}) · Mode:{' '}
+              {health.mode === 'ai' ? 'Gemini AI' : 'Local NLP'}
+              {typeof health.historyCount === 'number'
+                ? ` · History records: ${health.historyCount}`
+                : ''}
             </span>
           </div>
         )}
@@ -219,7 +223,7 @@ export function SettingsPage() {
                 Auto-Save Summary History
               </p>
               <p className="text-[11px] text-slate-500">
-                Store generated summaries in browser localStorage across reloads
+                Persist generated summaries on the backend server (/api/history) with local browser cache
               </p>
             </div>
             <input
@@ -241,11 +245,11 @@ export function SettingsPage() {
       <section className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="font-display text-base font-semibold text-slate-900">
-            Local History Storage
+            Saved History Storage
           </h2>
           <p className="mt-1 text-xs text-slate-500 tabular-nums">
             Currently storing {history.length} saved{' '}
-            {history.length === 1 ? 'summary' : 'summaries'} in browser storage.
+            {history.length === 1 ? 'summary' : 'summaries'} via backend API storage.
           </p>
         </div>
 

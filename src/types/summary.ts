@@ -59,6 +59,7 @@ export interface BackendHealth {
   service: string;
   mode: SummarizationMode;
   model: string;
+  historyCount?: number;
   timestamp: string;
 }
 

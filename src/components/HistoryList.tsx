@@ -168,10 +168,10 @@ export function HistoryList({
                       <span aria-hidden="true">·</span>
                       <span
                         className={`font-medium ${
-                          entry.mode === 'ai' ? 'text-indigo-700' : 'text-amber-700'
+                          entry.mode === 'ai' ? 'text-indigo-700' : 'text-slate-600'
                         }`}
                       >
-                        {entry.mode === 'ai' ? 'Gemini AI' : 'Demo Mode'}
+                        {entry.mode === 'ai' ? 'Gemini AI' : 'Local NLP'}
                       </span>
                     </div>
                   </div>

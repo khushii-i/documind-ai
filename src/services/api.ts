@@ -2,6 +2,7 @@ import axios from 'axios';
 import type {
   BackendConfig,
   BackendHealth,
+  HistoryEntry,
   SummarizeOptions,
   SummaryResult,
 } from '../types/summary';
@@ -15,6 +16,7 @@ export interface SummarizePayload {
   file?: File | null;
   text?: string;
   options: SummarizeOptions;
+  saveHistory?: boolean;
 }
 
 export function extractApiErrorMessage(error: unknown): string {
@@ -55,6 +57,7 @@ export async function requestDocumentSummary(
     formData.append('format', payload.options.format);
     formData.append('language', payload.options.language);
     formData.append('includeTakeaways', String(payload.options.includeTakeaways));
+    formData.append('saveHistory', String(payload.saveHistory ?? true));
     if (payload.options.title) {
       formData.append('title', payload.options.title);
     }
@@ -77,6 +80,7 @@ export async function requestDocumentSummary(
       language: payload.options.language,
       includeTakeaways: payload.options.includeTakeaways,
       title: payload.options.title,
+      saveHistory: payload.saveHistory ?? true,
     });
   }
 
@@ -85,4 +89,28 @@ export async function requestDocumentSummary(
   }
 
   return response.data.data;
+}
+
+export async function fetchSummaryHistory(): Promise<HistoryEntry[]> {
+  const response = await apiClient.get<{
+    success: boolean;
+    data: HistoryEntry[];
+  }>('/history');
+  return Array.isArray(response.data?.data) ? response.data.data : [];
+}
+
+export async function deleteRemoteHistoryItem(id: string): Promise<HistoryEntry[]> {
+  const response = await apiClient.delete<{
+    success: boolean;
+    data: HistoryEntry[];
+  }>(`/history/${encodeURIComponent(id)}`);
+  return Array.isArray(response.data?.data) ? response.data.data : [];
+}
+
+export async function clearRemoteHistory(): Promise<HistoryEntry[]> {
+  const response = await apiClient.delete<{
+    success: boolean;
+    data: HistoryEntry[];
+  }>('/history');
+  return Array.isArray(response.data?.data) ? response.data.data : [];
 }
